@@ -1,0 +1,31 @@
+name: MDpluse
+version: '${project.version}'
+main: me.dark_infect.mdpluse.MDpluse
+api-version: '1.21'
+
+commands:
+  spec:
+    usage: /spec
+  invsee:
+    usage: /invsee <target>
+    permission: md.invsee
+  md:
+    usage: /md <target> <action> <duration>
+    permission: md.use
+  pt:
+    usage: /pt <command>
+    permission: md.pt
+permissions:
+  md.*:
+    default: op
+    children:
+      md.spec: true
+      md.use: true
+      md.invsee: true
+      md.pt: true
+  md.spec:
+    default: op
+  md.use:
+    default: op
+  md.invsee:
+    default: op
