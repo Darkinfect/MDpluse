@@ -1,17 +1,18 @@
 package me.dark_infect.mdpluse.utils;
 
+
 import net.luckperms.api.LuckPerms;
 import net.luckperms.api.model.user.User;
 import net.luckperms.api.node.Node;
 import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
 import org.bukkit.plugin.RegisteredServiceProvider;
+
 
 import java.util.UUID;
 
 public class PermissionController {
     private static PermissionController instance;
-    private LuckPerms api;
+    private final LuckPerms api;
     private RegisteredServiceProvider<LuckPerms> provider;
     public static PermissionController getInstance(){
         if(instance == null){

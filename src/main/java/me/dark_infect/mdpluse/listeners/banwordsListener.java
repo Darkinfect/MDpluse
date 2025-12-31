@@ -1,17 +1,15 @@
 package me.dark_infect.mdpluse.listeners;
 
+
+import me.dark_infect.mdpluse.utils.Color;
 import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.EntityDeathEvent;
-import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerGameModeChangeEvent;
-import org.bukkit.potion.PotionEffectType;
 
 import java.util.List;
 import java.util.Locale;
@@ -35,7 +33,7 @@ public class banwordsListener implements Listener {
         }
         event.setMessage(filtered);
     }
-    private String filterMessage(String message) {  
+    private String filterMessage(String message) {
         String result = message;
         for (String word : BanWords) {
             word.toLowerCase(Locale.ROOT);
@@ -47,8 +45,8 @@ public class banwordsListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onChangeGM(PlayerGameModeChangeEvent event) {
         if (event.getNewGameMode() == GameMode.SPECTATOR) {
-            event.getPlayer().setPlayerListName(ChatColor.RESET + event.getPlayer().getName());
-            event.getPlayer().setDisplayName(ChatColor.RESET + event.getPlayer().getName());
+            event.getPlayer().setPlayerListName(Color.RESET + event.getPlayer().getName());
+            event.getPlayer().setDisplayName(Color.RESET + event.getPlayer().getName());
         }
     }
 }

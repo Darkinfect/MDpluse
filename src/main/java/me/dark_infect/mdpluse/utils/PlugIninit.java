@@ -7,19 +7,19 @@ import me.dark_infect.mdpluse.commands.ptCMD;
 import me.dark_infect.mdpluse.commands.specCMD;
 import me.dark_infect.mdpluse.listeners.banwordsListener;
 import me.dark_infect.mdpluse.listeners.helpListener;
-import org.bukkit.Bukkit;
 import org.bukkit.plugin.PluginManager;
 
-public class plugininit {
-    private static MDpluse plugin = MDpluse.getInstance();
-    private static PluginManager pluginManager = plugin.getInstance().getServer().getPluginManager();
+
+public class PlugIninit {
+    private static final MDpluse plugin = MDpluse.getInstance();
+    private static final PluginManager pluginManager = MDpluse.getInstance().getServer().getPluginManager();
     public static boolean init(){
         boolean start = true;
         try{
             registerCommand();
             registerEvent();
         }catch (Exception e){
-            e.printStackTrace();
+            e.printStackTrace(System.err);
             return false;
         }
         return start;

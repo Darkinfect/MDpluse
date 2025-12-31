@@ -1,6 +1,7 @@
 package me.dark_infect.mdpluse.commands;
 
 import me.dark_infect.mdpluse.utils.Chat;
+
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;

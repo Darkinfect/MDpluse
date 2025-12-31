@@ -1,6 +1,6 @@
 package me.dark_infect.mdpluse.utils;
 
-import com.sun.org.apache.xerces.internal.impl.xs.XSComplexTypeDecl;
+
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Server;
@@ -17,11 +17,11 @@ public class Chat {
 
     public static void sendmessage(CommandSender sender, String message){
         if(sender instanceof ConsoleCommandSender){
-            message = message.replace(Color.DARK_AQUA, ChatColor.DARK_AQUA.toString());
+            message = message.replace(Color.DARK_AQUA, Color.DARK_AQUA);
         }
         sender.sendMessage(Color.LIGTH_GREEN + "[MD] " + Color.AQUA + message);
     }
-    public static void sendPluginMessage(Player player,String message){
+    public static void sendPluginMessage(Player player, String message){
         player.sendMessage(Color.GOLD + message);
     }
 

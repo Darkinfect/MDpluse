@@ -2,12 +2,12 @@ package me.dark_infect.mdpluse.commands;
 
 import me.dark_infect.mdpluse.utils.Chat;
 import me.dark_infect.mdpluse.utils.PermissionController;
+
 import org.bukkit.*;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Wolf;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.NotNull;
@@ -19,65 +19,96 @@ import java.util.UUID;
 public class specCMD implements CommandExecutor {
     private static specCMD instance;
     private final Map<UUID, Location> savedLocations = new HashMap<>();
-    public static specCMD getInstance(){
-        if(instance == null){
+
+    public static specCMD getInstance() {
+        if (instance == null) {
             instance = new specCMD();
-            return instance;
         }
         return instance;
     }
+
     @Override
-    public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {
-        if (!(commandSender instanceof Player) || !(commandSender.hasPermission("md.spec"))) {
+    public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command,
+                             @NotNull String s, @NotNull String[] strings) {
+        if (!(commandSender instanceof Player player) || !(commandSender.hasPermission("md.spec"))) {
             Chat.sendmessage(commandSender, "Ты не можешь использовать эту команду");
             return true;
         }
-        Player player = (Player) commandSender;
-        if(strings.length != 0) {
-            try {
-                player = Bukkit.getPlayer(strings[1]);
-            }catch (Exception e){
 
-            }
-        }
-        World world = player.getWorld();
-        Location loc = player.getLocation();
-        UUID uuid = player.getUniqueId();
-        if (strings.length >= 1 && strings[0].equals("off") && Bukkit.getPlayer(strings[1]) != null) {
-            DeactivateSpec(player,world,uuid,loc);
+
+        if (player.getGameMode() == GameMode.SPECTATOR) {
+            DeactivateSpec(player);
+        } else {
+            ActivateSpec(player);
         }
 
-        if (player.getGameMode().equals(GameMode.SURVIVAL) || player.getGameMode().equals(GameMode.CREATIVE)) {
-           ActivateSpec(player,world,uuid,loc);
-        } else if (player.getGameMode() == GameMode.SPECTATOR) {
-            DeactivateSpec(player,world,uuid,loc);
-        }
         return true;
     }
-    private void ActivateSpec(Player player, World world, UUID uuid, Location loc){
-        savedLocations.put(uuid, player.getLocation());
+
+    private void ActivateSpec(Player player) {
+        UUID uuid = player.getUniqueId();
+        World world = player.getWorld();
+        Location loc = player.getLocation();
+
+        savedLocations.put(uuid, loc.clone());
+
+        // Исправленные вызовы spawnParticle
         world.spawnParticle(Particle.PORTAL, loc, 100, 0.5, 1, 0.5, 0.1);
         world.spawnParticle(Particle.LARGE_SMOKE, loc, 60, 0.3, 0.8, 0.3, 0.05);
+
         player.playSound(loc, Sound.ENTITY_ENDERMAN_TELEPORT, 1.0f, 1.2f);
         player.playSound(loc, Sound.ENTITY_PHANTOM_AMBIENT, 0.5f, 0.8f);
         player.setGameMode(GameMode.SPECTATOR);
-        PermissionController.getInstance().addPermission(player.getUniqueId(),"minecraft.command.teleport");
+
+        PermissionController.getInstance().addPermission(player.getUniqueId(), "minecraft.command.teleport");
         player.sendMessage("§bВы вошли в режим наблюдателя.");
     }
-    private void DeactivateSpec(Player player, World world,UUID uuid, Location loc){
+
+    private void DeactivateSpec(Player player) {
+        UUID uuid = player.getUniqueId();
+        World world = player.getWorld();
+        Location loc = player.getLocation();
+
         Location returnLocation = savedLocations.remove(uuid);
+
         if (returnLocation != null) {
             player.teleport(returnLocation);
-            world.spawnParticle(Particle.FLASH, loc, 1);
-            world.spawnParticle(Particle.TOTEM_OF_UNDYING, loc, 30, 0.5, 1, 0.5);
+
+            world.spawnParticle(Particle.ELECTRIC_SPARK, loc, 10, 0.5, 0.5, 0.5, 0);
+
+            // Вариант 2: Использовать GLOW (безопасно, не требует Color)
+            world.spawnParticle(Particle.GLOW, loc, 15, 0.5, 1, 0.5, 0);
+
+            // Вариант 3: Использовать EXPLOSION для эффекта вспышки
+            world.spawnParticle(Particle.EXPLOSION, loc, 1, 0, 0, 0, 0);
+
+            // 3. Безопасная частица TOTEM_OF_UNDYING
+            world.spawnParticle(Particle.TOTEM_OF_UNDYING, loc, 30, 0.5, 1, 0.5, 0);
+
+            // 4. Звук
             player.playSound(loc, Sound.ITEM_TOTEM_USE, 1f, 1f);
-            player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 20, 1, false, false));
-            player.addPotionEffect(new PotionEffect(PotionEffectType.NIGHT_VISION, 200, 1, false, false));
+
+            // 5. Эффекты (исправлено для 1.21+)
+            player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS,
+                    40, 0, false, false, false));
+            player.addPotionEffect(new PotionEffect(PotionEffectType.NIGHT_VISION,
+                    200, 0, false, false, false));
+
+            // 6. Возвращаем режим выживания
             player.setGameMode(GameMode.SURVIVAL);
-            PermissionController.getInstance().removePermission(player.getUniqueId(),"minecraft.command.teleport");
+            PermissionController.getInstance().removePermission(player.getUniqueId(),
+                    "minecraft.command.teleport");
             player.sendMessage("§aВы вышли из режима наблюдателя и возвращены на исходную позицию.");
         } else {
-            player.sendMessage("§cНе найдена сохранённая позиция!");
+            Location fallbackLoc = loc;
+            if (loc.getY() < world.getMinHeight()) {
+                fallbackLoc = world.getSpawnLocation();
+            }
+            player.teleport(fallbackLoc);
+            player.setGameMode(GameMode.SURVIVAL);
+            PermissionController.getInstance().removePermission(player.getUniqueId(),
+                    "minecraft.command.teleport");
+            player.sendMessage("§aВы вышли из режима наблюдателя.");
         }
     }
 }

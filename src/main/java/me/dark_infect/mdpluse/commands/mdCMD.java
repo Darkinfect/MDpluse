@@ -1,6 +1,7 @@
 package me.dark_infect.mdpluse.commands;
 
 import me.dark_infect.mdpluse.utils.Chat;
+
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -30,7 +31,7 @@ public class mdCMD implements CommandExecutor {
                 Chat.sendmessage(commandSender,"Игрок не найден(или вообще что-то другое)");
             }
             if(strings[1].equalsIgnoreCase("info")){
-                collectinformation();
+                collectInformation();
                 information.forEach(message->{
                     Chat.sendmessage(commandSender,message);
                 });
@@ -47,7 +48,7 @@ public class mdCMD implements CommandExecutor {
         }
         return false;
     }
-    private static void collectinformation(){
+    private static void collectInformation(){
         information.add(Chat.buildmessage("Player"+ target.getName() +":"));
         information.add(Chat.buildmessage( "IP-adress: " + target.getAddress()));
         information.add(Chat.buildmessage("Location on the Server:" + target.getLocation().toString()));
